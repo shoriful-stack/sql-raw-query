@@ -41,6 +41,10 @@ One user can have many tasks.
 This relationship is implemented through the foreign key:  
 ```sql
 FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE;
+
+---
+
+
 | Operation        | Query Example                                                       |
 | ---------------- | ------------------------------------------------------------------- |
 | Create DB        | `CREATE DATABASE task_manager;`                                     |
