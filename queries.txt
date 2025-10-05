@@ -1,0 +1,109 @@
+// Create Database
+CREATE DATABASE task_manager;
+USE task_manager;
+
+// Create Tables
+users table:
+CREATE TABLE users (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    name VARCHAR(100) NOT NULL,
+    email VARCHAR(100) UNIQUE NOT NULL,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+tasks table:
+CREATE TABLE tasks (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    user_id INT NOT NULL,
+    title VARCHAR(150) NOT NULL,
+    description TEXT,
+    status ENUM('pending', 'in_progress', 'completed') DEFAULT 'pending',
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+);
+Relation: 1:N (One User → Many Tasks) through user_id.
+
+// Insert Sample Data
+Insert Users
+INSERT INTO users (name, email)
+VALUES 
+('Karim', 'karim@gmail.com'),
+('Shoriful', 'shoriful@gmail.com'),
+('Sazid', 'sazid@gmail.com');
+
+// Insert Tasks
+INSERT INTO tasks (user_id, title, description, status)
+VALUES
+(1, 'Design Homepage', 'Create a modern homepage UI', 'in_progress'),
+(1, 'Fix Navbar Bug', 'Resolve mobile view issue in navbar', 'pending'),
+(1, 'Deploy Website', 'Deploy version 1.0 to production', 'completed'),
+
+(2, 'Database Backup', 'Schedule weekly database backups', 'completed'),
+(2, 'Update Readme', 'Add project documentation', 'in_progress'),
+
+(3, 'Client Meeting', 'Prepare slides for client presentation', 'pending'),
+(3, 'Optimize Images', 'Reduce image size for better load time', 'in_progress'),
+(3, 'Fix Footer', 'Adjust footer alignment issue', 'pending');
+
+// SQL Operations
+// Select all tasks
+SELECT * FROM tasks;
+
+// Update a task’s status
+UPDATE tasks
+SET status = 'completed'
+WHERE id = 2;
+
+// Delete a task
+DELETE FROM tasks
+WHERE id = 8;
+
+// Sorting and Limit / Pagination
+// Show tasks sorted by creation date (latest first)
+SELECT * FROM tasks
+ORDER BY created_at DESC;
+
+// Show only first 5 tasks (pagination)
+SELECT * FROM tasks
+ORDER BY created_at DESC
+LIMIT 5 OFFSET 0;
+
+// Aggregator Functions
+// Count how many tasks each user has
+SELECT 
+    users.name AS user_name,
+    COUNT(tasks.id) AS total_tasks
+FROM users
+LEFT JOIN tasks ON users.id = tasks.user_id
+GROUP BY users.id;
+
+// Find the latest created task (MAX)
+SELECT 
+    title,
+    MAX(created_at) AS latest_task_time
+FROM tasks;
+
+// JOINS
+// INNER JOIN (users who have tasks)
+SELECT 
+    users.name AS user_name,
+    tasks.title,
+    tasks.status
+FROM users
+INNER JOIN tasks ON users.id = tasks.user_id;
+
+// LEFT JOIN (show all users even if no tasks)
+SELECT 
+    users.name AS user_name,
+    tasks.title,
+    tasks.status
+FROM users
+LEFT JOIN tasks ON users.id = tasks.user_id;
+
+// RIGHT JOIN (show all tasks even if user missing)
+SELECT 
+    users.name AS user_name,
+    tasks.title,
+    tasks.status
+FROM users
+RIGHT JOIN tasks ON users.id = tasks.user_id;
